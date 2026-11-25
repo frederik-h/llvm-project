@@ -31705,7 +31705,7 @@ SDValue DAGCombiner::foldSelectCCToShiftAnd(const SDLoc &DL, SDValue N0,
   if (CC == ISD::SETGT)
     Shift = DAG.getNOT(DL, Shift, AType);
 
-  return DAG.getNode(ISD::AND, DL, AType, Shift, N2);
+  return DAG.getNode(ISD::AND, DL, AType, Shift, DAG.getFreeze(N2));
 }
 
 // Fold select(cc, binop(), binop()) -> binop(select(), select()) etc.
@@ -31913,7 +31913,7 @@ SDValue DAGCombiner::SimplifySelectCC(const SDLoc &DL, SDValue N0, SDValue N1,
         SDValue ShrAmt = DAG.getShiftAmountConstant(ShCt, VT, SDLoc(Shl));
         SDValue Shr = DAG.getNode(ISD::SRA, SDLoc(N0), VT, Shl, ShrAmt);
 
-        return DAG.getNode(ISD::AND, DL, VT, Shr, N3);
+        return DAG.getNode(ISD::AND, DL, VT, Shr, DAG.getFreeze(N3));
       }
     }
   }
