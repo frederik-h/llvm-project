@@ -31705,7 +31705,11 @@ SDValue DAGCombiner::foldSelectCCToShiftAnd(const SDLoc &DL, SDValue N0,
   if (CC == ISD::SETGT)
     Shift = DAG.getNOT(DL, Shift, AType);
 
-  return DAG.getNode(ISD::AND, DL, AType, Shift, DAG.getFreeze(N2));
+  // Unlike select, and propagates poison from A even when the mask is zero, so
+  // A must be frozen. This is not necessary if A is X: then a poison A also
+  // makes the condition, and hence the original select, poison.
+  SDValue A = N0 == N2 ? N2 : DAG.getFreeze(N2);
+  return DAG.getNode(ISD::AND, DL, AType, Shift, A);
 }
 
 // Fold select(cc, binop(), binop()) -> binop(select(), select()) etc.
